@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نبض النيون</title>
+<meta name="claude:search" content="A 3D platform game in Arabic, in the spirit of classic jump-and-run games. The player steers a small yellow robot through a rainy neon city: jumping, dashing, stomping enemies, collecting nuts and memory chips over three levels and one boss. Plays with keyboard and mouse, gamepad or touch.">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+/*FONTS*/
+:root{color-scheme:dark;--sun:#ffb21a;--ink:#0c1a20;--pa:#f4efe3;--red:#ff4b3a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a1419;color:var(--pa);font:500 17px/1.5 Changa,"Segoe UI",Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;min-height:48px;border-radius:12px;padding:8px 22px;background:rgba(244,239,227,.14);transition:background .15s,transform .15s}
+button:hover:not(:disabled){background:rgba(244,239,227,.26)}button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pa);outline-offset:3px}
+.main{background:var(--sun);color:var(--ink);font-weight:800;font-size:21px;min-height:58px}.main:hover:not(:disabled){background:#ffc552}
+.pan{position:fixed;inset:0;display:none;padding:max(20px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y}
+.pan.on{display:grid}
+.box{margin:auto;width:min(480px,100%);background:rgba(10,24,30,.93);border-radius:20px;padding:28px;display:grid;gap:12px}
+h1{font-weight:800;font-size:clamp(56px,10.5vw,132px);line-height:.98;color:var(--pa);text-shadow:0 4px 30px rgba(6,14,18,.55)}
+h2{font-weight:800;font-size:34px;line-height:1.15}
+.title{align-content:center;justify-items:start;padding-inline-start:max(7vw,24px);background:linear-gradient(to left,rgba(7,18,23,.72),rgba(7,18,23,.18) 52%,transparent 70%)}
+.title p{max-width:25em;margin:14px 0 24px;font-size:19px;text-shadow:0 1px 10px #0a1419}
+.act{display:flex;flex-wrap:wrap;gap:10px}.title .main{min-width:190px}
+#cards{display:grid;gap:10px}.card{display:grid;text-align:start;padding:14px 18px;color:#0c1a20;background:#f0a58d}.card b{font-size:23px;font-weight:800;line-height:1.3}.card.k1{background:#f3c069}.card.k2{background:#a9c4f2}.card:hover:not(:disabled){background:var(--pa)}.card:disabled{opacity:.38;cursor:default}
+#ws{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}#ws b{display:block;font-size:36px;font-weight:800;line-height:1.1;color:var(--sun)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.two{grid-template-columns:1fr 1fr}.seg button{padding:6px}.seg [aria-pressed=true]{background:var(--sun);color:var(--ink);font-weight:800}
+label{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}input[type=range]{width:55%;accent-color:var(--sun)}input[type=checkbox]{width:26px;height:26px;accent-color:var(--sun)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px}dt{font-weight:800;color:var(--sun)}dd{margin:0}
+#hud,#touch{display:none}body[data-s=play] #hud{display:block}
+#hud>div{position:fixed;pointer-events:none}
+#stat{top:max(16px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));display:grid;gap:8px}
+#hp{display:flex;gap:5px;padding:6px;border-radius:11px;background:rgba(8,20,25,.66);width:max-content}#hp i{width:25px;height:17px;border-radius:5px;background:rgba(244,239,227,.17)}#hp i.f{background:var(--sun)}#hp i.f:first-child:nth-last-child(4):has(+i:not(.f)){background:var(--red)}
+.cnt{display:flex;align-items:center;gap:8px;font-size:23px;font-weight:800;line-height:1;text-shadow:0 1px 6px #0a1419}.cnt svg{width:25px;height:25px}
+#toast{top:13%;left:50%;transform:translate(-50%,-12px);opacity:0;transition:.3s;text-align:center;background:rgba(8,20,25,.8);padding:10px 24px;border-radius:14px;max-width:min(620px,88vw)}#toast.on{opacity:1;transform:translate(-50%,0)}#toast b{display:block;font-weight:800;font-size:21px;line-height:1.35}
+#boss{bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(440px,54vw);display:none;text-align:center;font-weight:800;text-shadow:0 1px 6px #0a1419}#boss.on{display:block}#boss div{height:13px;border-radius:7px;background:rgba(8,20,25,.75);overflow:hidden}#bossb{height:100%;background:var(--red);transition:width .3s}
+#bp{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));width:50px;min-height:50px;padding:0;background:rgba(8,20,25,.6);display:none;z-index:3}body[data-s=play] #bp{display:block}#bp svg{width:20px;height:20px;display:block;margin:auto}
+@media(pointer:coarse){body[data-s=play] #touch{display:block;position:fixed;inset:0;touch-action:none}}
+#stick{position:absolute;left:92px;top:calc(100% - 108px);width:116px;height:116px;margin:-58px;border-radius:50%;border:3px solid rgba(244,239,227,.38);opacity:.55}#nub{position:absolute;inset:29px;border-radius:50%;background:rgba(244,239,227,.6)}
+#touch button{position:absolute;border-radius:50%;padding:0;font-weight:800;touch-action:none}#bj{right:max(24px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));width:96px;height:96px;background:rgba(255,178,26,.86);color:var(--ink);font-size:21px}#bd{right:calc(max(24px,env(safe-area-inset-right)) + 104px);bottom:max(20px,env(safe-area-inset-bottom));width:74px;height:74px;background:rgba(244,239,227,.3);font-size:16px}
+#load{position:fixed;inset:0;background:#0a1419;display:grid;place-content:center;text-align:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .45s;z-index:9}#load.on{opacity:1;transition:none}#ldn{font-size:38px;font-weight:800;color:var(--sun)}
+@media(orientation:portrait){.title{align-content:start;padding-top:max(9vh,40px);background:linear-gradient(rgba(7,18,23,.75),transparent 62%)}}
+@media(max-height:480px){h1{font-size:64px}.title p{margin:6px 0 12px;font-size:16px}.box{padding:18px;gap:8px}h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body data-s="load">
+<canvas id="c" tabindex="0" aria-label="ساحة اللعب"></canvas>
+<div id="hud"><div id="stat"><div id="hp" role="img"></div><div class="cnt"><svg viewBox="0 0 24 24"><path fill="#ffc23a" fill-rule="evenodd" d="M7 3h10l5 9-5 9H7l-5-9zM12 7.500a4.500 4.500 0 100 9 4.500 4.500 0 000-9z"/></svg><span id="coins">0</span></div><div class="cnt"><svg viewBox="0 0 24 24"><path fill="#5affd8" fill-rule="evenodd" d="M8 2h2v3h4V2h2v3h3v3h3v2h-3v4h3v2h-3v3h-3v3h-2v-3h-4v3H8v-3H5v-3H2v-2h3v-4H2V8h3V5h3zM9 9v6h6V9z"/></svg><span id="chips" dir="ltr">0/3</span></div></div><div id="toast" role="status"></div><div id="boss">المطرقة<div><p id="bossb"></p></div></div></div>
+<div id="touch"><div id="stick"><div id="nub"></div></div><button id="bd">اندفاع</button><button id="bj">قفز</button></div>
+<button id="bp" aria-label="إيقاف مؤقت"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg></button>
+<section class="pan title" data-p="title"><h1>نبض النيون</h1><p>انقطعت الإشارة عن المدينة. ساعد الروبوت «نبض» يطلع لراس البرج ويرجّعها.</p><div class="act"><button class="main" data-a="play">ابدأ اللعب</button><button data-a="levels">المراحل</button><button data-a="how">التحكم</button><button data-a="set">الإعدادات</button></div></section>
+<section class="pan" data-p="levels"><div class="box"><h2>المراحل</h2><div id="cards"></div><button data-a="title">رجوع</button></div></section>
+<section class="pan" data-p="how"><div class="box"><h2>التحكم</h2><dl><dt>المشي</dt><dd>الأسهم أو W A S D، أو كبسة يمين مطوّلة والروبوت بيلحق المؤشر، وعالموبايل يسار الشاشة</dd><dt>الكاميرا</dt><dd>ثابتة. فيك تخليها حرة من الإعدادات</dd><dt>القفز</dt><dd>كبستين سريعتين عالسهم لفوق، أو Enter، أو المسافة، أو كبسة يسار بالماوس. ومرة تانية بالهوا لنطة مزدوجة</dd><dt>التحويم</dt><dd>خليك كابس عالقفز بعد النطة المزدوجة</dd><dt>الاندفاع</dt><dd>كبستين يمين ورا بعض، أو كبسة الدولاب، أو Shift، بيكسر الصناديق والأعداء</dd><dt>إيقاف</dt><dd>Esc أو P</dd></dl><p>يد التحكم بتشتغل كمان.</p><button class="main" data-a="back">تمام</button></div></section>
+<section class="pan" data-p="set"><div class="box"><h2>الإعدادات</h2><p>جودة الغرافيك</p><div class="seg"><button data-q="auto">تلقائي</button><button data-q="low">خفيفة</button><button data-q="med">وسط</button><button data-q="high">عالية</button></div><p id="qn"></p><p>الكاميرا</p><div class="seg two"><button data-cam="fixed">ثابتة</button><button data-cam="free">حرة</button></div><label for="snd">الصوت والموسيقى<input type="checkbox" id="snd"></label><label for="sens">سرعة الكاميرا<input type="range" id="sens" min=".4" max="2" step=".1"></label><button class="main" data-a="back">تمام</button></div></section>
+<section class="pan" data-p="pause"><div class="box"><h2>إيقاف مؤقت</h2><button class="main" data-a="resume">كمّل اللعب</button><button data-a="how">التحكم</button><button data-a="set">الإعدادات</button><button data-a="restart">عيد المرحلة</button><button data-a="title">القائمة الرئيسية</button></div></section>
+<section class="pan" data-p="dead"><div class="box"><h2>خلصت طاقة نبض</h2><p>بترجع من آخر نقطة حفظ، وكل شي جمعته بيضل معك.</p><button class="main" data-a="retry">جرّب مرة تانية</button><button data-a="title">القائمة الرئيسية</button></div></section>
+<section class="pan" data-p="win"><div class="box"><h2 id="wt"></h2><div id="ws"></div><button class="main" id="wn" data-a="next"></button><button data-a="restart">عيد المرحلة</button></div></section>
+<div id="load" class="on"><p id="ldn">نبض النيون</p><p>عم نجهّز المدينة…</p></div>
+<!--SCRIPTS-->
+</body></html>

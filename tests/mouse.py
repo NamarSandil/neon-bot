@@ -1,0 +1,9 @@
+"""Finishes a short run using the mouse only: walk, turn, jump, double jump, dash."""
+from playwright.sync_api import sync_playwright
+P = "(()=>{const p=__g.sim.p;return {s:__g.state,lock:!!document.pointerLockElement,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),dash:p.dcd>0}})()"
+with sync_playwright() as pw:
+    b = pw.chromium.launch(channel='msedge', headless=True, args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': 960, 'height': 540}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('nabd-neon','{\"cam\":\"free\"}')"); pg.goto('http://localhost:5210/'); pg.wait_for_function("window.__g&&__g.state==='title'", timeout=40000); pg.wait_for_timeout(500); pg.click('[data-a=play]'); pg.wait_for_function("__g.state==='play'", timeout=40000); pg.wait_for_timeout(500); m = pg.mouse; m.move(480, 270); print('start', pg.evaluate(P))
+    if not pg.evaluate("!!document.pointerLockElement"): m.click(480, 270); pg.wait_for_timeout(300); print('after click', pg.evaluate(P))
+    m.down(button='right'); pg.wait_for_timeout(900); print('walk', pg.evaluate(P)); m.down(); pg.wait_for_timeout(200); print('jump', pg.evaluate(P)); m.up(); m.down(); pg.wait_for_timeout(250); print('double', pg.evaluate(P)); m.up(); pg.wait_for_timeout(700)
+    m.move(780, 270, steps=8); pg.wait_for_timeout(500); print('turned', pg.evaluate(P)); m.up(button='right'); pg.wait_for_timeout(60); m.down(button='right'); m.up(button='right'); pg.wait_for_timeout(60); m.down(button='right'); pg.wait_for_timeout(60); print('dash', pg.evaluate(P)); m.up(button='right'); pg.wait_for_timeout(400); a = pg.evaluate(P); pg.wait_for_timeout(300); print('stopped', a['x'] == pg.evaluate(P)['x']); print('errors', errs); b.close()
